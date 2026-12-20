@@ -286,11 +286,13 @@ class BackupManager(
         password: String?
     ): ExportOutcome {
         val bytes = root.toString(2).toByteArray(Charsets.UTF_8)
-        val (uri, location) = saveToDownloads(fileName, bytes)
+        val (mediaUri, location) = saveToDownloads(fileName, bytes)
+        // Share a cache copy through FileProvider so the share sheet always shows the real file name.
+        val shareUri = cacheCopyUri(fileName, bytes) ?: mediaUri
         return ExportOutcome(
             fileName = fileName,
             location = location,
-            uri = uri,
+            uri = shareUri,
             encrypted = !password.isNullOrBlank(),
             familyPack = kind == KIND_FAMILY,
             petCount = payload.optJSONArray("pets")?.length() ?: 0,
@@ -320,6 +322,16 @@ class BackupManager(
             val file = File(dir, fileName).apply { writeBytes(bytes) }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
             uri to file.absolutePath
+        }
+    }
+
+    private fun cacheCopyUri(fileName: String, bytes: ByteArray): Uri? {
+        return try {
+            val dir = File(context.cacheDir, "exports").apply { mkdirs() }
+            val file = File(dir, fileName).apply { writeBytes(bytes) }
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        } catch (_: Exception) {
+            null
         }
     }
 
