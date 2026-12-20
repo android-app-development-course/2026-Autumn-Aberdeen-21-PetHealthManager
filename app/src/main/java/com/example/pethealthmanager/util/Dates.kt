@@ -3,6 +3,7 @@ package com.example.pethealthmanager.util
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
+import com.example.pethealthmanager.i18n.AppLocale
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -55,13 +56,13 @@ object Dates {
         }.timeInMillis
 
     fun formatDate(millis: Long): String =
-        SimpleDateFormat("d MMM yyyy", Locale.US).format(Date(millis))
+        SimpleDateFormat(if (AppLocale.chinese) "yyyy年M月d日" else "d MMM yyyy", Locale.US).format(Date(millis))
 
     fun formatShortDate(millis: Long): String =
-        SimpleDateFormat("MMM d", Locale.US).format(Date(millis))
+        SimpleDateFormat(if (AppLocale.chinese) "M月d日" else "MMM d", Locale.US).format(Date(millis))
 
     fun formatDateTime(millis: Long): String =
-        SimpleDateFormat("d MMM yyyy · HH:mm", Locale.US).format(Date(millis))
+        SimpleDateFormat(if (AppLocale.chinese) "yyyy年M月d日 HH:mm" else "d MMM yyyy · HH:mm", Locale.US).format(Date(millis))
 
     fun formatTime(millis: Long): String =
         SimpleDateFormat("HH:mm", Locale.US).format(Date(millis))
@@ -74,21 +75,21 @@ object Dates {
     fun relativeDay(millis: Long): String {
         val days = daysUntil(millis)
         return when {
-            days == 0 -> "Today"
-            days == 1 -> "Tomorrow"
-            days == -1 -> "Yesterday"
-            days > 1 -> "In $days days"
-            else -> "${-days} days ago"
+            days == 0 -> AppLocale.l("Today")
+            days == 1 -> AppLocale.l("Tomorrow")
+            days == -1 -> AppLocale.l("Yesterday")
+            days > 1 -> AppLocale.f("In %d days", days)
+            else -> AppLocale.f("%d days ago", -days)
         }
     }
 
     fun dueText(nextDueAt: Long): String {
         val days = daysUntil(nextDueAt)
         return when {
-            days < 0 -> "Overdue by ${-days} ${if (-days == 1) "day" else "days"}"
-            days == 0 -> "Due today"
-            days == 1 -> "Due tomorrow"
-            else -> "Due in $days days"
+            days < 0 -> AppLocale.f(if (-days == 1) "Overdue by %d day" else "Overdue by %d days", -days)
+            days == 0 -> AppLocale.l("Due today")
+            days == 1 -> AppLocale.l("Due tomorrow")
+            else -> AppLocale.f("Due in %d days", days)
         }
     }
 
@@ -106,7 +107,7 @@ object Dates {
     }
 
     fun ageText(birthMillis: Long): String {
-        if (birthMillis > System.currentTimeMillis()) return "Not born yet"
+        if (birthMillis > System.currentTimeMillis()) return AppLocale.l("Not born yet")
         val now = Calendar.getInstance()
         val birth = calendar(birthMillis)
         var years = now.get(Calendar.YEAR) - birth.get(Calendar.YEAR)
@@ -117,10 +118,10 @@ object Dates {
             months += 12
         }
         return when {
-            years <= 0 && months <= 0 -> "Newborn"
-            years <= 0 -> "$months mo old"
-            months == 0 -> "$years yr old"
-            else -> "$years yr $months mo old"
+            years <= 0 && months <= 0 -> AppLocale.l("Newborn")
+            years <= 0 -> AppLocale.f("%d mo old", months)
+            months == 0 -> AppLocale.f("%d yr old", years)
+            else -> AppLocale.f("%d yr %d mo old", years, months)
         }
     }
 

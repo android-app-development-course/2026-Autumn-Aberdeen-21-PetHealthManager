@@ -1,5 +1,7 @@
 package com.example.pethealthmanager.ui.screens.health
 
+import com.example.pethealthmanager.i18n.lf
+import com.example.pethealthmanager.i18n.l
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
@@ -57,6 +59,7 @@ import com.example.pethealthmanager.ui.theme.Apricot
 import com.example.pethealthmanager.ui.theme.Coral
 import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
+import com.example.pethealthmanager.ui.theme.Paper
 import com.example.pethealthmanager.util.Dates
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -72,14 +75,14 @@ fun AddRecordScreen(
 
     if (pet == null) {
         FormScreen(
-            title = "New record",
-            kicker = "HEALTH LOG",
+            title = l("New record"),
+            kicker = l("HEALTH LOG"),
             onBack = onBack
         ) {
             EmptyState(
-                title = "Select a pet first",
-                message = "Add or choose a pet profile before logging health records.",
-                actionLabel = "GO BACK",
+                title = l("Select a pet first"),
+                message = l("Add or choose a pet profile before logging health records."),
+                actionLabel = l("GO BACK"),
                 onAction = onBack
             )
         }
@@ -103,21 +106,21 @@ fun AddRecordScreen(
     }
 
     FormScreen(
-        title = "New record",
-        kicker = "HEALTH LOG · ${pet.name.uppercase()}",
+        title = l("New record"),
+        kicker = lf("HEALTH LOG · %s", pet.name.uppercase()),
         onBack = onBack,
-        primaryLabel = "SAVE RECORD",
+        primaryLabel = l("SAVE RECORD"),
         onPrimary = {
             val amount = amountText.trim().replace(',', '.').toDoubleOrNull()
             when {
                 amountText.isNotBlank() && amount == null ->
-                    error = "Amount must be a number."
+                    error = l("Amount must be a number.")
 
                 type == HealthEntryType.WEIGHT && amount == null ->
-                    error = "Enter the weight in kilograms."
+                    error = l("Enter the weight in kilograms.")
 
                 amount != null && amount <= 0 ->
-                    error = "Amount must be greater than zero."
+                    error = l("Amount must be greater than zero.")
 
                 else -> {
                     error = null
@@ -136,12 +139,12 @@ fun AddRecordScreen(
         }
     ) {
         Text(
-            text = "What happened?",
+            text = l("What happened?"),
             style = MaterialTheme.typography.titleMedium,
             color = Ink
         )
         Spacer(Modifier.height(10.dp))
-        Text("DAILY", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Text(l("DAILY"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
         Spacer(Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -162,7 +165,7 @@ fun AddRecordScreen(
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("MEDICAL", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Text(l("MEDICAL"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
         Spacer(Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -185,7 +188,7 @@ fun AddRecordScreen(
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             DatePill(
-                label = "DATE",
+                label = l("DATE"),
                 millis = occurredAt,
                 onPick = { pickRecordDate(context, occurredAt) { occurredAt = it } },
                 modifier = Modifier.weight(1f)
@@ -201,13 +204,13 @@ fun AddRecordScreen(
         if (unit != null) {
             Spacer(Modifier.height(16.dp))
             PetTextField(
-                label = "AMOUNT (${unit.uppercase()})",
+                label = lf("AMOUNT (%s)", unit.uppercase()),
                 value = amountText,
                 onValueChange = { amountText = it; error = null },
                 placeholder = when (type) {
-                    HealthEntryType.WEIGHT -> "e.g. 12.5"
-                    HealthEntryType.WATER -> "e.g. 250"
-                    else -> "e.g. 120"
+                    HealthEntryType.WEIGHT -> l("e.g. 12.5")
+                    HealthEntryType.WATER -> l("e.g. 250")
+                    else -> l("e.g. 120")
                 },
                 keyboardType = KeyboardType.Decimal
             )
@@ -219,18 +222,18 @@ fun AddRecordScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
+                    .background(Paper)
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "Mark as abnormal",
+                        text = l("Mark as abnormal"),
                         style = MaterialTheme.typography.bodyLarge,
                         color = Ink
                     )
                     Text(
-                        text = "Counts toward symptom frequency",
+                        text = l("Counts toward symptom frequency"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkSoft
                     )
@@ -250,36 +253,46 @@ fun AddRecordScreen(
 
         if (type == HealthEntryType.VOMIT) {
             Spacer(Modifier.height(14.dp))
-            HintNote("Every vomit entry counts toward the 30-day symptom chart.", accent = Coral)
+            HintNote(l("Every vomit entry counts toward the 30-day symptom chart."), accent = Coral)
+        }
+
+        if (type == HealthEntryType.LAB_REPORT) {
+            Spacer(Modifier.height(14.dp))
+            HintNote(l("Attach a photo of the paper report so it stays with this record."), accent = Coral)
+        }
+
+        if (type == HealthEntryType.ALLERGY) {
+            Spacer(Modifier.height(14.dp))
+            HintNote(l("Write the allergen in NOTES, e.g. chicken or pollen."), accent = Coral)
         }
 
         if (type == HealthEntryType.VACCINE || type == HealthEntryType.DEWORMING) {
             Spacer(Modifier.height(14.dp))
             HintNote(
-                text = "Saving this record also updates matching reminders for ${pet.name}.",
+                text = lf("Saving this record also updates matching reminders for %s.", pet.name),
                 accent = Coral
             )
         }
 
         Spacer(Modifier.height(16.dp))
         PetTextField(
-            label = "NOTES",
+            label = l("NOTES"),
             value = note,
             onValueChange = { note = it },
-            placeholder = "Anything worth remembering",
+            placeholder = l("Anything worth remembering"),
             singleLine = false,
             minLines = 3,
             imeAction = ImeAction.Done
         )
 
         Spacer(Modifier.height(16.dp))
-        Text("PHOTO", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Text(l("PHOTO"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (imagePath != null) {
                 LocalImage(
                     path = imagePath,
-                    contentDescription = "Selected photo",
+                    contentDescription = l("Selected photo"),
                     modifier = Modifier
                         .size(82.dp)
                         .clip(RoundedCornerShape(20.dp))
@@ -287,7 +300,7 @@ fun AddRecordScreen(
                 Spacer(Modifier.width(12.dp))
                 Column {
                     SoftButton(
-                        text = "CHANGE",
+                        text = l("CHANGE"),
                         onClick = {
                             photoPicker.launch(
                                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -296,7 +309,7 @@ fun AddRecordScreen(
                     )
                     TextButton(onClick = { imagePath = null }) {
                         Text(
-                            text = "REMOVE",
+                            text = l("REMOVE"),
                             style = MaterialTheme.typography.labelSmall,
                             color = InkSoft
                         )
@@ -304,7 +317,7 @@ fun AddRecordScreen(
                 }
             } else {
                 SoftButton(
-                    text = "ADD PHOTO",
+                    text = l("ADD PHOTO"),
                     onClick = {
                         photoPicker.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -326,13 +339,13 @@ private fun TimePill(
     modifier: Modifier = Modifier
 ) {
     Column(modifier) {
-        Text("TIME", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Text(l("TIME"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
         Spacer(Modifier.height(7.dp))
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(Paper)
                 .border(1.dp, Apricot, RoundedCornerShape(16.dp))
                 .clickable(onClick = onPick)
                 .padding(horizontal = 14.dp, vertical = 13.dp)

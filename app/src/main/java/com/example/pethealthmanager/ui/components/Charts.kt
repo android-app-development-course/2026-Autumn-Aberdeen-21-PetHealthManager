@@ -37,6 +37,7 @@ fun WeightChart(
     modifier: Modifier = Modifier
 ) {
     val sorted = points.sortedBy { it.first }
+    val gridColor = CreamDeep
     Column(modifier) {
         Canvas(
             modifier = Modifier
@@ -68,7 +69,7 @@ fun WeightChart(
             for (step in 0..3) {
                 val y = top + (bottom - top) * step / 3f
                 drawLine(
-                    color = CreamDeep,
+                    color = gridColor,
                     start = Offset(left, y),
                     end = Offset(right, y),
                     strokeWidth = 1.dp.toPx()

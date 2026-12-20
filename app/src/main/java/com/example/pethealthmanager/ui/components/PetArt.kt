@@ -1,6 +1,7 @@
 package com.example.pethealthmanager.ui.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -22,13 +23,15 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.pethealthmanager.R
 import com.example.pethealthmanager.ui.theme.Blush
 import com.example.pethealthmanager.ui.theme.Coral
 import com.example.pethealthmanager.ui.theme.FurTan
 import com.example.pethealthmanager.ui.theme.FurTanDeep
-import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.Mango
 import com.example.pethealthmanager.ui.theme.Mint
 
@@ -217,8 +220,8 @@ private fun DrawScope.drawDog(showHeart: Boolean) {
     drawCircle(FurTan, radius = 58f, center = Offset(150f, 98f))
     drawOval(Color(0xFFFFEEDB), topLeft = Offset(114f, 94f), size = Size(72f, 60f))
 
-    drawCircle(Ink, radius = 7f, center = Offset(126f, 84f))
-    drawCircle(Ink, radius = 7f, center = Offset(174f, 84f))
+    drawCircle(Color(0xFF3B2A22), radius = 7f, center = Offset(126f, 84f))
+    drawCircle(Color(0xFF3B2A22), radius = 7f, center = Offset(174f, 84f))
     drawCircle(Color.White, radius = 2.5f, center = Offset(123.5f, 81.5f))
     drawCircle(Color.White, radius = 2.5f, center = Offset(171.5f, 81.5f))
 
@@ -294,4 +297,15 @@ fun CheckBadge(modifier: Modifier = Modifier, size: Dp = 20.dp) {
             style = Stroke(width = w * 0.10f, cap = StrokeCap.Round)
         )
     }
+}
+
+/** Girl-and-dog illustration (desktop 宠物2) used on welcome, success and empty states. */
+@Composable
+fun PetDuoIllustration(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.pet2_splash),
+        contentDescription = com.example.pethealthmanager.i18n.AppLocale.l("Girl playing with her dog in the rain"),
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+    )
 }

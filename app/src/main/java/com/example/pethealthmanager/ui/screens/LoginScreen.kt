@@ -1,5 +1,6 @@
 package com.example.pethealthmanager.ui.screens
 
+import com.example.pethealthmanager.i18n.l
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.pethealthmanager.AuthViewModel
 import com.example.pethealthmanager.ui.components.AttemptsHint
-import com.example.pethealthmanager.ui.components.DogIllustration
+import com.example.pethealthmanager.ui.components.PetDuoIllustration
 import com.example.pethealthmanager.ui.components.FooterNote
 import com.example.pethealthmanager.ui.components.GradientButton
 import com.example.pethealthmanager.ui.components.HeroBackdrop
@@ -44,6 +45,7 @@ import com.example.pethealthmanager.ui.theme.Cream
 import com.example.pethealthmanager.ui.theme.ErrorInk
 import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
+import com.example.pethealthmanager.ui.theme.Paper
 
 @Composable
 fun LoginScreen(vm: AuthViewModel) {
@@ -66,23 +68,23 @@ fun LoginScreen(vm: AuthViewModel) {
             ) {
                 HeroBackdrop(Modifier.matchParentSize())
                 HeroIntro(
-                    kicker = "PET WELLNESS, EVERY DAY",
-                    title = "Care for your\nfurry friend.",
-                    subtitle = "Health records, meals and happy\nmoments — one warm place."
+                    kicker = l("PET WELLNESS, EVERY DAY"),
+                    title = l("Care for your\nfurry friend."),
+                    subtitle = l("Health records, meals and happy\nmoments — one warm place.")
                 )
-                DogIllustration(
+                PetDuoIllustration(
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 6.dp)
-                        .size(206.dp, 176.dp)
-                        .offset(y = 16.dp)
+                        .padding(end = 8.dp)
+                        .size(156.dp, 172.dp)
+                        .offset(y = (-50).dp)
                 )
             }
 
             Column(Modifier.offset(y = (-56).dp)) {
                 LoginCard(vm)
                 Spacer(Modifier.height(22.dp))
-                FooterNote("Pet Health Manager · v1.0")
+                FooterNote(l("Pet Health Manager · v1.2"))
                 Spacer(Modifier.height(18.dp))
             }
         }
@@ -96,35 +98,35 @@ private fun LoginCard(vm: AuthViewModel) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
         shape = RoundedCornerShape(32.dp),
-        color = Color.White,
+        color = Paper,
         shadowElevation = 18.dp
     ) {
         Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp)) {
             Text(
-                text = "Welcome back",
+                text = l("Welcome back"),
                 style = MaterialTheme.typography.headlineSmall,
                 color = Ink
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = "Log in to keep your pet's health on track.",
+                text = l("Log in to keep your pet's health on track."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = InkSoft
             )
             Spacer(Modifier.height(20.dp))
 
             PetTextField(
-                label = "USERNAME",
+                label = l("USERNAME"),
                 value = vm.loginName,
                 onValueChange = vm::updateLoginName,
-                placeholder = "e.g. lily_the_cat"
+                placeholder = l("e.g. lily_the_cat")
             )
             Spacer(Modifier.height(14.dp))
             PetTextField(
-                label = "PASSWORD",
+                label = l("PASSWORD"),
                 value = vm.loginPassword,
                 onValueChange = vm::updateLoginPassword,
-                placeholder = "Your password",
+                placeholder = l("Your password"),
                 isPassword = true,
                 imeAction = ImeAction.Done,
                 onDone = vm::login
@@ -139,15 +141,15 @@ private fun LoginCard(vm: AuthViewModel) {
 
             Spacer(Modifier.height(20.dp))
             GradientButton(
-                text = if (vm.isLoginLocked) "LOGIN DISABLED" else "LOGIN",
+                text = if (vm.isLoginLocked) l("LOGIN DISABLED") else l("LOGIN"),
                 onClick = vm::login,
-                enabled = !vm.isLoginLocked
+                enabled = !vm.isLoginLocked && !vm.busy
             )
 
             if (vm.isLoginLocked) {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    text = "Too many failed attempts. Restart the app to try again.",
+                    text = l("Too many failed attempts. Restart the app to try again."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = ErrorInk,
                     textAlign = TextAlign.Center,
@@ -162,7 +164,7 @@ private fun LoginCard(vm: AuthViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "New to the family?",
+                    text = l("New to the family?"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkSoft
                 )
@@ -171,7 +173,7 @@ private fun LoginCard(vm: AuthViewModel) {
                     contentPadding = PaddingValues(horizontal = 8.dp)
                 ) {
                     Text(
-                        text = "REGISTER",
+                        text = l("REGISTER"),
                         style = MaterialTheme.typography.labelSmall,
                         color = Coral
                     )

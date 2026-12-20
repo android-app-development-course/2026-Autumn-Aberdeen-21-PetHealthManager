@@ -1,5 +1,7 @@
 package com.example.pethealthmanager.ui.screens
 
+import com.example.pethealthmanager.i18n.lf
+import com.example.pethealthmanager.i18n.l
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -33,25 +35,27 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pethealthmanager.AuthViewModel
 import com.example.pethealthmanager.ui.components.CheckBadge
-import com.example.pethealthmanager.ui.components.DogIllustration
+import com.example.pethealthmanager.ui.components.PetDuoIllustration
 import com.example.pethealthmanager.ui.components.FooterNote
 import com.example.pethealthmanager.ui.components.GradientButton
 import com.example.pethealthmanager.ui.components.PawBadge
 import com.example.pethealthmanager.ui.components.drawPaw
 import com.example.pethealthmanager.ui.theme.Coral
 import com.example.pethealthmanager.ui.theme.Cream
+import com.example.pethealthmanager.ui.theme.CreamWarm
 import com.example.pethealthmanager.ui.theme.CreamDeep
 import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
 import com.example.pethealthmanager.ui.theme.Mango
 import com.example.pethealthmanager.ui.theme.Mint
+import com.example.pethealthmanager.ui.theme.Paper
 
 @Composable
 fun SuccessScreen(vm: AuthViewModel, onContinue: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Cream, Color(0xFFFFE7CE))))
+            .background(Brush.verticalGradient(listOf(Cream, CreamWarm)))
     ) {
         SuccessBackdrop(Modifier.matchParentSize())
 
@@ -65,20 +69,20 @@ fun SuccessScreen(vm: AuthViewModel, onContinue: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(Modifier.height(24.dp))
-            DogIllustration(Modifier.size(236.dp, 200.dp))
+            PetDuoIllustration(Modifier.size(184.dp, 204.dp))
             Spacer(Modifier.height(6.dp))
 
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color.White)
+                    .background(Paper)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CheckBadge(Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    text = "LOGIN SUCCESSFUL",
+                    text = l("LOGIN SUCCESSFUL"),
                     style = MaterialTheme.typography.labelSmall,
                     color = Mint
                 )
@@ -86,7 +90,7 @@ fun SuccessScreen(vm: AuthViewModel, onContinue: () -> Unit) {
 
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Welcome, ${vm.loggedInName}!",
+                text = lf("Welcome, %s!", vm.loggedInName),
                 style = MaterialTheme.typography.displaySmall,
                 fontSize = 34.sp,
                 lineHeight = 40.sp,
@@ -95,7 +99,7 @@ fun SuccessScreen(vm: AuthViewModel, onContinue: () -> Unit) {
             )
             Spacer(Modifier.height(10.dp))
             Text(
-                text = "Your pet's health dashboard is ready.",
+                text = l("Your pet's health dashboard is ready."),
                 style = MaterialTheme.typography.bodyLarge,
                 color = InkSoft,
                 textAlign = TextAlign.Center
@@ -105,10 +109,10 @@ fun SuccessScreen(vm: AuthViewModel, onContinue: () -> Unit) {
             CareCard()
 
             Spacer(Modifier.height(26.dp))
-            GradientButton(text = "CONTINUE", onClick = onContinue)
+            GradientButton(text = l("CONTINUE"), onClick = onContinue)
 
             Spacer(Modifier.height(12.dp))
-            FooterNote("Pet Health Manager · Warm care, every day")
+            FooterNote(l("Pet Health Manager · Warm care, every day"))
             Spacer(Modifier.height(18.dp))
         }
     }
@@ -119,7 +123,7 @@ private fun CareCard() {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = Color.White,
+        color = Paper,
         shadowElevation = 10.dp
     ) {
         Column(Modifier.padding(20.dp)) {
@@ -128,21 +132,21 @@ private fun CareCard() {
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "You're ready to go",
+                        text = l("You're ready to go"),
                         style = MaterialTheme.typography.titleMedium,
                         color = Ink
                     )
                     Text(
-                        text = "Your pets stay on this device",
+                        text = l("Your pets stay on this device"),
                         style = MaterialTheme.typography.bodyMedium,
                         color = InkSoft
                     )
                 }
             }
             Spacer(Modifier.height(12.dp))
-            CareRow("Pet profiles", "Multiple companions", Mint)
-            CareRow("Health log", "Daily and medical", Mango)
-            CareRow("Smart reminders", "Vaccines and doses", Coral)
+            CareRow(l("Pet profiles"), l("Multiple companions"), Mint)
+            CareRow(l("Health log"), l("Daily and medical"), Mango)
+            CareRow(l("Smart reminders"), l("Vaccines and doses"), Coral)
         }
     }
 }

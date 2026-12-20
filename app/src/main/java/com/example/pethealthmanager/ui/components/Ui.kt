@@ -1,5 +1,7 @@
 package com.example.pethealthmanager.ui.components
 
+import com.example.pethealthmanager.i18n.lf
+import com.example.pethealthmanager.i18n.l
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -59,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.pethealthmanager.ui.theme.Apricot
 import com.example.pethealthmanager.ui.theme.Coral
+import com.example.pethealthmanager.ui.theme.CreamDeep
 import com.example.pethealthmanager.ui.theme.CoralDeep
 import com.example.pethealthmanager.ui.theme.ErrorInk
 import com.example.pethealthmanager.ui.theme.ErrorSoft
@@ -66,6 +70,8 @@ import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
 import com.example.pethealthmanager.ui.theme.Mint
 import com.example.pethealthmanager.ui.theme.MintSoft
+import com.example.pethealthmanager.ui.theme.MintInk
+import com.example.pethealthmanager.ui.theme.Paper
 
 /** Big rounded call-to-action with a warm gradient and coral glow. */
 @Composable
@@ -79,7 +85,7 @@ fun GradientButton(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(height)
+            .heightIn(min = height)
             .shadow(
                 elevation = if (enabled) 14.dp else 0.dp,
                 shape = RoundedCornerShape(20.dp),
@@ -91,15 +97,17 @@ fun GradientButton(
                 if (enabled) {
                     Brush.horizontalGradient(listOf(CoralDeep, Coral, Color(0xFFFF9A3C)))
                 } else {
-                    Brush.horizontalGradient(listOf(Color(0xFFEDE0D4), Color(0xFFEDE0D4)))
+                    Brush.horizontalGradient(listOf(CreamDeep, CreamDeep))
                 }
             )
-            .clickable(enabled = enabled, onClick = onClick),
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
-            color = if (enabled) Color.White else Color(0xFFA8968A),
+            textAlign = TextAlign.Center,
+            color = if (enabled) Color.White else InkSoft,
             style = MaterialTheme.typography.labelLarge,
             fontSize = 16.sp
         )
@@ -144,7 +152,7 @@ fun PetTextField(
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFB9A79C)
+                    color = InkSoft.copy(alpha = 0.72f)
                 )
             },
             visualTransformation = if (isPassword && !passwordVisible) {
@@ -159,7 +167,7 @@ fun PetTextField(
                         contentPadding = PaddingValues(horizontal = 10.dp)
                     ) {
                         Text(
-                            text = if (passwordVisible) "HIDE" else "SHOW",
+                            text = if (passwordVisible) l("HIDE") else l("SHOW"),
                             style = MaterialTheme.typography.labelSmall,
                             color = Coral
                         )
@@ -182,8 +190,8 @@ fun PetTextField(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Coral,
                 unfocusedBorderColor = Apricot,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = Paper,
+                unfocusedContainerColor = Paper,
                 cursorColor = Coral,
                 focusedTextColor = Ink,
                 unfocusedTextColor = Ink
@@ -221,7 +229,7 @@ fun MessageBanner(
                     text = message.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isError) ErrorInk else Color(0xFF1E7D52)
+                    color = if (isError) ErrorInk else MintInk
                 )
             }
         }
@@ -230,10 +238,12 @@ fun MessageBanner(
 
 @Composable
 private fun StatusDot(isError: Boolean, modifier: Modifier = Modifier) {
+    val errorColor = ErrorInk
+    val okColor = Mint
     Canvas(modifier) {
         val w = size.width
         if (isError) {
-            drawCircle(ErrorInk)
+            drawCircle(errorColor)
             drawLine(
                 color = Color.White,
                 start = Offset(w * 0.5f, w * 0.26f),
@@ -243,7 +253,7 @@ private fun StatusDot(isError: Boolean, modifier: Modifier = Modifier) {
             )
             drawCircle(Color.White, radius = w * 0.065f, center = Offset(w * 0.5f, w * 0.75f))
         } else {
-            drawCircle(Mint)
+            drawCircle(okColor)
             val check = Path().apply {
                 moveTo(w * 0.28f, w * 0.52f)
                 lineTo(w * 0.44f, w * 0.67f)
@@ -264,7 +274,7 @@ fun AttemptsHint(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         repeat(total) { index ->
             PawPrint(
-                color = if (index < attemptsLeft) Coral else Color(0xFFEADCCF),
+                color = if (index < attemptsLeft) Coral else Apricot,
                 modifier = Modifier.size(14.dp)
             )
             if (index < total - 1) Spacer(Modifier.width(4.dp))
@@ -272,9 +282,9 @@ fun AttemptsHint(
         Spacer(Modifier.width(10.dp))
         Text(
             text = if (attemptsLeft == 0) {
-                "No attempts left"
+                l("No attempts left")
             } else {
-                "$attemptsLeft of $total attempts left"
+                lf("%d of %d attempts left", attemptsLeft, total)
             },
             style = MaterialTheme.typography.labelSmall,
             color = if (attemptsLeft == 0) ErrorInk else InkSoft
@@ -301,7 +311,7 @@ fun HeroIntro(
             Spacer(Modifier.width(12.dp))
             Column {
                 Text(
-                    text = "Pet Health Manager",
+                    text = l("Pet Health Manager"),
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge
                 )

@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import com.example.pethealthmanager.i18n.AppLocale
 
 object NotificationChannels {
 
@@ -14,10 +15,10 @@ object NotificationChannels {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             REMINDERS,
-            "Pet care reminders",
+            AppLocale.l("Pet care reminders"),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Vaccine, deworming, medication and custom care reminders"
+            description = AppLocale.l("Vaccine, deworming, medication and custom care reminders")
         }
         manager.createNotificationChannel(channel)
     }

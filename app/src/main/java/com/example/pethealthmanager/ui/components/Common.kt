@@ -1,8 +1,10 @@
 package com.example.pethealthmanager.ui.components
 
+import com.example.pethealthmanager.i18n.l
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -30,6 +33,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +41,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,13 +67,14 @@ import com.example.pethealthmanager.ui.theme.ErrorInk
 import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
 import com.example.pethealthmanager.ui.theme.Mango
+import com.example.pethealthmanager.ui.theme.Paper
 import com.example.pethealthmanager.util.Dates
 
 @Composable
 fun SectionCard(
     modifier: Modifier = Modifier,
     padding: Dp = 18.dp,
-    container: Color = Color.White,
+    container: Color = Paper,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
@@ -81,6 +87,7 @@ fun SectionCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SoftButton(
     text: String,
@@ -91,11 +98,16 @@ fun SoftButton(
 ) {
     Box(
         modifier = modifier
-            .height(46.dp)
+            .heightIn(min = 46.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(if (enabled) accent.copy(alpha = 0.12f) else CreamDeep)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = accent),
+                enabled = enabled,
+                onClick = onClick
+            )
+            .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -131,8 +143,11 @@ fun SegmentedControl(
                         else Modifier
                     )
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (selected) Color.White else Color.Transparent)
-                    .clickable { onSelect(index) }
+                    .background(if (selected) Paper else Color.Transparent)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = ripple(color = Coral)
+                    ) { onSelect(index) }
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -158,7 +173,12 @@ fun PillChip(
         modifier = modifier
             .clip(RoundedCornerShape(50))
             .background(if (selected) Coral else CreamDeep)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = Coral),
+                enabled = enabled,
+                onClick = onClick
+            )
             .padding(horizontal = 14.dp, vertical = 9.dp)
     ) {
         Text(
@@ -185,21 +205,25 @@ fun DatePill(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White)
+                .background(Paper)
                 .border(1.dp, Apricot, RoundedCornerShape(16.dp))
-                .clickable(onClick = onPick)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = Coral),
+                    onClick = onPick
+                )
                 .padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = millis?.let { Dates.formatDate(it) } ?: "Select a date",
+                text = millis?.let { Dates.formatDate(it) } ?: l("Select a date"),
                 style = MaterialTheme.typography.bodyLarge,
-                color = if (millis != null) Ink else Color(0xFFB9A79C),
+                color = if (millis != null) Ink else InkSoft.copy(alpha = 0.72f),
                 modifier = Modifier.weight(1f)
             )
             if (millis != null && onClear != null) {
                 Text(
-                    text = "CLEAR",
+                    text = l("CLEAR"),
                     style = MaterialTheme.typography.labelSmall,
                     color = Coral,
                     modifier = Modifier.clickable(onClick = onClear)
@@ -231,7 +255,7 @@ fun ScreenHeader(
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = "Pet Health Manager",
+                    text = l("Pet Health Manager"),
                     style = MaterialTheme.typography.titleMedium,
                     color = Ink
                 )
@@ -282,8 +306,11 @@ fun PetSwitcher(
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(50))
-                .background(Color.White)
-                .clickable { expanded = true }
+                .background(Paper)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = ripple(color = Coral)
+                ) { expanded = true }
                 .padding(start = 5.dp, end = 9.dp, top = 5.dp, bottom = 5.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -300,7 +327,7 @@ fun PetSwitcher(
             )
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowDown,
-                contentDescription = "Switch pet",
+                contentDescription = l("Switch pet"),
                 tint = InkSoft,
                 modifier = Modifier.size(18.dp)
             )
@@ -333,7 +360,7 @@ fun PetSwitcher(
                         Icon(Icons.Filled.Add, contentDescription = null, tint = Coral)
                         Spacer(Modifier.width(10.dp))
                         Text(
-                            text = "Add another pet",
+                            text = l("Add another pet"),
                             style = MaterialTheme.typography.bodyLarge,
                             color = Coral
                         )
@@ -378,7 +405,7 @@ fun FormScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = l("Back"),
                         tint = Ink,
                         modifier = Modifier.size(20.dp)
                     )
@@ -400,7 +427,7 @@ fun FormScreen(
         },
         bottomBar = {
             if (primaryLabel != null) {
-                Surface(color = Color.White, shadowElevation = 12.dp) {
+                Surface(color = Paper, shadowElevation = 12.dp) {
                     Box(
                         Modifier
                             .navigationBarsPadding()
@@ -479,7 +506,7 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.White,
+        containerColor = Paper,
         shape = RoundedCornerShape(28.dp),
         title = { Text(title, style = MaterialTheme.typography.headlineSmall, color = Ink) },
         text = { Text(message, style = MaterialTheme.typography.bodyMedium, color = InkSoft) },
@@ -490,7 +517,7 @@ fun ConfirmDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCEL", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+                Text(l("CANCEL"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
             }
         }
     )

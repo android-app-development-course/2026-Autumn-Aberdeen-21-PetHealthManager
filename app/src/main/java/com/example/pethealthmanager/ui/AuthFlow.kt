@@ -1,5 +1,6 @@
 package com.example.pethealthmanager.ui
 
+import com.example.pethealthmanager.i18n.l
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -30,6 +31,7 @@ import com.example.pethealthmanager.ui.screens.RegisterScreen
 import com.example.pethealthmanager.ui.screens.SuccessScreen
 import com.example.pethealthmanager.ui.theme.Coral
 import com.example.pethealthmanager.ui.theme.InkSoft
+import com.example.pethealthmanager.ui.theme.Paper
 
 @Composable
 fun AuthFlow(vm: AuthViewModel) {
@@ -67,12 +69,12 @@ fun AuthFlow(vm: AuthViewModel) {
                     .statusBarsPadding()
                     .padding(top = 14.dp, end = 16.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.92f))
+                    .background(Paper.copy(alpha = 0.92f))
                     .clickable { vm.exitAuth() }
                     .padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
                 Text(
-                    text = "CLOSE",
+                    text = l("CLOSE"),
                     style = MaterialTheme.typography.labelSmall,
                     color = Coral
                 )

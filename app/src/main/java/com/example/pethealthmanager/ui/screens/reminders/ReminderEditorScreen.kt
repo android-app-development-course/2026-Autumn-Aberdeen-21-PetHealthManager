@@ -1,5 +1,7 @@
 package com.example.pethealthmanager.ui.screens.reminders
 
+import com.example.pethealthmanager.i18n.lf
+import com.example.pethealthmanager.i18n.l
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
@@ -27,11 +29,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.pethealthmanager.data.model.CUSTOM_INTERVAL_PRESETS
+import com.example.pethealthmanager.data.model.FOLLOW_UP_INTERVAL_PRESETS
 import com.example.pethealthmanager.data.model.Pet
 import com.example.pethealthmanager.data.model.Reminder
 import com.example.pethealthmanager.data.model.ReminderDraft
 import com.example.pethealthmanager.data.model.ReminderKind
-import com.example.pethealthmanager.data.model.VACCINE_PRESETS
+import com.example.pethealthmanager.data.model.vaccinePresets
 import com.example.pethealthmanager.ui.components.DatePill
 import com.example.pethealthmanager.ui.components.EmptyState
 import com.example.pethealthmanager.ui.components.FormScreen
@@ -60,14 +63,14 @@ fun ReminderEditorScreen(
 
     if (pet == null) {
         FormScreen(
-            title = if (existing == null) "New reminder" else "Edit reminder",
-            kicker = "REMINDERS",
+            title = if (existing == null) l("New reminder") else l("Edit reminder"),
+            kicker = l("REMINDERS"),
             onBack = onBack
         ) {
             EmptyState(
-                title = "Select a pet first",
-                message = "Add or choose a pet profile before creating reminders.",
-                actionLabel = "GO BACK",
+                title = l("Select a pet first"),
+                message = l("Add or choose a pet profile before creating reminders."),
+                actionLabel = l("GO BACK"),
                 onAction = onBack
             )
         }
@@ -75,13 +78,14 @@ fun ReminderEditorScreen(
     }
 
     val key = existing?.id
-    val startPreset = VACCINE_PRESETS.firstOrNull { it.label == existing?.title }?.label
-        ?: VACCINE_PRESETS.first().label
+    val presets = vaccinePresets(pet.species)
+    val startPreset = presets.firstOrNull { it.label == existing?.title }?.label
+        ?: presets.first().label
 
     var kind by rememberSaveable(key) { mutableStateOf(existing?.kind ?: ReminderKind.VACCINE) }
     var preset by rememberSaveable(key) { mutableStateOf(startPreset) }
     var title by rememberSaveable(key) { mutableStateOf(existing?.title ?: startPreset) }
-    var lastDoneAt by rememberSaveable(key) { mutableStateOf(existing?.lastDoneAt ?: Dates.today()) }
+    var lastDoneAt by rememberSaveable(key) { mutableStateOf(if (existing == null) Dates.today() else existing.lastDoneAt) }
     var intervalDays by rememberSaveable(key) { mutableStateOf<Int?>(existing?.intervalDays ?: 365) }
     var intervalHours by rememberSaveable(key) { mutableStateOf<Int?>(existing?.intervalHours) }
     var dose by rememberSaveable(key) { mutableStateOf(existing?.dose.orEmpty()) }
@@ -95,29 +99,33 @@ fun ReminderEditorScreen(
         intervalHours = null
         when (next) {
             ReminderKind.VACCINE -> {
-                preset = VACCINE_PRESETS.first().label
-                title = VACCINE_PRESETS.first().label
-                intervalDays = VACCINE_PRESETS.first().days
+                preset = presets.first().label
+                title = presets.first().label
+                intervalDays = presets.first().days
             }
             ReminderKind.DEWORMING_INTERNAL -> {
-                title = "Internal deworming"
+                title = l("Internal deworming")
                 intervalDays = 90
             }
             ReminderKind.DEWORMING_EXTERNAL -> {
-                title = "External deworming"
+                title = l("External deworming")
                 intervalDays = 30
             }
             ReminderKind.DEWORMING_BOTH -> {
-                title = "Deworming · internal + external"
+                title = l("Deworming · internal + external")
                 intervalDays = 30
             }
             ReminderKind.MEDICATION -> {
-                title = "Medication"
+                title = l("Medication")
                 intervalDays = null
                 intervalHours = 24
             }
+            ReminderKind.FOLLOW_UP -> {
+                title = l("Follow-up visit")
+                intervalDays = 30
+            }
             ReminderKind.CUSTOM -> {
-                title = "Custom reminder"
+                title = l("Custom reminder")
                 intervalDays = 30
             }
         }
@@ -125,7 +133,7 @@ fun ReminderEditorScreen(
     }
 
     val showTitleField = when (kind) {
-        ReminderKind.MEDICATION, ReminderKind.CUSTOM -> true
+        ReminderKind.MEDICATION, ReminderKind.CUSTOM, ReminderKind.FOLLOW_UP -> true
         ReminderKind.VACCINE -> preset == "Custom"
         else -> false
     }
@@ -133,20 +141,21 @@ fun ReminderEditorScreen(
     val customPreset = kind == ReminderKind.VACCINE && preset == "Custom"
 
     FormScreen(
-        title = if (existing == null) "New reminder" else "Edit reminder",
-        kicker = "REMINDERS · ${pet.name.uppercase()}",
+        title = if (existing == null) l("New reminder") else l("Edit reminder"),
+        kicker = lf("REMINDERS · %s", pet.name.uppercase()),
         onBack = onBack,
-        primaryLabel = "SAVE REMINDER",
+        primaryLabel = l("SAVE REMINDER"),
         onPrimary = {
             val finalTitle = when {
-                kind == ReminderKind.MEDICATION && title.isBlank() -> "Medication"
-                kind == ReminderKind.CUSTOM && title.isBlank() -> "Custom reminder"
+                kind == ReminderKind.MEDICATION && title.isBlank() -> l("Medication")
+                kind == ReminderKind.FOLLOW_UP && title.isBlank() -> l("Follow-up visit")
+                kind == ReminderKind.CUSTOM && title.isBlank() -> l("Custom reminder")
                 else -> title.trim()
             }
             if (finalTitle.isEmpty()) {
-                error = "Enter a reminder name."
+                error = l("Enter a reminder name.")
             } else if (intervalDays == null && intervalHours == null) {
-                error = "Choose how often this reminder repeats."
+                error = l("Choose how often this reminder repeats.")
             } else {
                 error = null
                 onSave(
@@ -165,7 +174,7 @@ fun ReminderEditorScreen(
         }
     ) {
         Text(
-            text = "What should we track?",
+            text = l("What should we track?"),
             style = MaterialTheme.typography.titleMedium,
             color = Ink
         )
@@ -186,15 +195,19 @@ fun ReminderEditorScreen(
         when (kind) {
             ReminderKind.VACCINE -> {
                 Spacer(Modifier.height(18.dp))
-                Text("VACCINE", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+                Text(
+                    text = lf("VACCINE · %s TEMPLATE", pet.species.label.uppercase()),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = InkSoft
+                )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    VACCINE_PRESETS.forEach { option ->
+                    presets.forEach { option ->
                         PillChip(
-                            text = option.label,
+                            text = l(option.label),
                             selected = preset == option.label,
                             onClick = {
                                 preset = option.label
@@ -214,9 +227,9 @@ fun ReminderEditorScreen(
                 Spacer(Modifier.height(14.dp))
                 HintNote(
                     text = when (kind) {
-                        ReminderKind.DEWORMING_INTERNAL -> "Internal deworming is usually repeated every 90 days."
-                        ReminderKind.DEWORMING_EXTERNAL -> "External parasite protection is usually monthly."
-                        else -> "Combined internal and external protection is usually monthly."
+                        ReminderKind.DEWORMING_INTERNAL -> l("Internal deworming is usually repeated every 90 days.")
+                        ReminderKind.DEWORMING_EXTERNAL -> l("External parasite protection is usually monthly.")
+                        else -> l("Combined internal and external protection is usually monthly.")
                     },
                     accent = Coral
                 )
@@ -224,47 +237,56 @@ fun ReminderEditorScreen(
 
             ReminderKind.MEDICATION -> Unit
 
+            ReminderKind.FOLLOW_UP -> {
+                Spacer(Modifier.height(14.dp))
+                HintNote(
+                    text = l("Follow-ups are usually booked 7 to 30 days after a visit or treatment."),
+                    accent = Coral
+                )
+            }
+
             ReminderKind.CUSTOM -> Unit
         }
 
         if (showTitleField) {
             Spacer(Modifier.height(16.dp))
             PetTextField(
-                label = if (kind == ReminderKind.MEDICATION) "MEDICATION NAME" else "REMINDER NAME",
+                label = if (kind == ReminderKind.MEDICATION) l("MEDICATION NAME") else l("REMINDER NAME"),
                 value = title,
                 onValueChange = { title = it; error = null },
-                placeholder = if (kind == ReminderKind.MEDICATION) "e.g. Heartworm pill" else "e.g. Grooming day"
+                placeholder = if (kind == ReminderKind.MEDICATION) l("e.g. Heartworm pill") else l("e.g. Grooming day")
             )
         }
 
         Spacer(Modifier.height(16.dp))
         DatePill(
-            label = "LAST DONE",
+            label = l("LAST DONE (OPTIONAL)"),
             millis = lastDoneAt,
-            onPick = { pickDate(context, lastDoneAt) { lastDoneAt = it } }
+            onPick = { pickDate(context, lastDoneAt ?: Dates.today()) { lastDoneAt = it } },
+            onClear = { lastDoneAt = null }
         )
 
         if (kind == ReminderKind.MEDICATION) {
             Spacer(Modifier.height(16.dp))
             PetTextField(
-                label = "DOSE",
+                label = l("DOSE"),
                 value = dose,
                 onValueChange = { dose = it },
-                placeholder = "e.g. 1 tablet",
+                placeholder = l("e.g. 1 tablet"),
                 imeAction = ImeAction.Done
             )
 
             Spacer(Modifier.height(16.dp))
-            Text("FREQUENCY", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+            Text(l("FREQUENCY"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
             Spacer(Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 listOf(
-                    24 to "Once a day",
-                    12 to "Twice a day",
-                    8 to "Three times a day"
+                    24 to l("Once a day"),
+                    12 to l("Twice a day"),
+                    8 to l("Three times a day")
                 ).forEach { (hours, label) ->
                     PillChip(
                         text = label,
@@ -277,15 +299,20 @@ fun ReminderEditorScreen(
 
         if (showDayPresets) {
             Spacer(Modifier.height(16.dp))
-            Text("REPEAT", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+            Text(l("REPEAT"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
             Spacer(Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CUSTOM_INTERVAL_PRESETS.forEach { days ->
+                val repeatOptions = if (kind == ReminderKind.FOLLOW_UP) {
+                    FOLLOW_UP_INTERVAL_PRESETS
+                } else {
+                    CUSTOM_INTERVAL_PRESETS
+                }
+                repeatOptions.forEach { days ->
                     PillChip(
-                        text = "$days days",
+                        text = lf("%d days", days),
                         selected = intervalDays == days,
                         onClick = {
                             intervalDays = days
@@ -295,10 +322,10 @@ fun ReminderEditorScreen(
                     )
                 }
             }
-            if (intervalDays != null && intervalDays !in CUSTOM_INTERVAL_PRESETS) {
+            if (intervalDays != null && intervalDays !in CUSTOM_INTERVAL_PRESETS && intervalDays !in FOLLOW_UP_INTERVAL_PRESETS) {
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Current cycle: every $intervalDays days",
+                    text = lf("Current cycle: every %d days", intervalDays),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkSoft
                 )
@@ -308,19 +335,19 @@ fun ReminderEditorScreen(
         if (kind == ReminderKind.CUSTOM) {
             Spacer(Modifier.height(16.dp))
             PetTextField(
-                label = "DOSE / DETAIL",
+                label = l("DOSE / DETAIL"),
                 value = dose,
                 onValueChange = { dose = it },
-                placeholder = "Optional detail"
+                placeholder = l("Optional detail")
             )
         }
 
         Spacer(Modifier.height(16.dp))
         PetTextField(
-            label = "NOTES",
+            label = l("NOTES"),
             value = note,
             onValueChange = { note = it },
-            placeholder = "Anything worth remembering",
+            placeholder = l("Anything worth remembering"),
             singleLine = false,
             minLines = 3,
             imeAction = ImeAction.Done
@@ -336,7 +363,7 @@ fun ReminderEditorScreen(
             color = if (previewOverdue) ErrorSoft else MintSoft
         ) {
             Column(Modifier.padding(18.dp)) {
-                Text("NEXT DUE", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+                Text(l("NEXT DUE"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = Dates.formatDate(previewDue),
@@ -353,10 +380,10 @@ fun ReminderEditorScreen(
 
         if (customPreset) {
             Spacer(Modifier.height(14.dp))
-            HintNote("Set a custom cycle with the repeat buttons above.")
+            HintNote(l("Set a custom cycle with the repeat buttons above."))
         } else if (kind == ReminderKind.VACCINE) {
             Spacer(Modifier.height(14.dp))
-            HintNote("Annual vaccines use a 365-day cycle. Boosters can be shortened to 21 days.")
+            HintNote(l("Annual vaccines use a 365-day cycle. Boosters can be shortened to 21 days."))
         }
 
         MessageBanner(message = error, isError = true)
@@ -364,16 +391,20 @@ fun ReminderEditorScreen(
     }
 }
 
-private fun ReminderKind.chipLabel(): String = when (this) {
-    ReminderKind.VACCINE -> "Vaccine"
-    ReminderKind.DEWORMING_INTERNAL -> "Internal"
-    ReminderKind.DEWORMING_EXTERNAL -> "External"
-    ReminderKind.DEWORMING_BOTH -> "Both"
-    ReminderKind.MEDICATION -> "Medication"
-    ReminderKind.CUSTOM -> "Custom"
-}
+private fun ReminderKind.chipLabel(): String = com.example.pethealthmanager.i18n.AppLocale.l(
+    when (this) {
+        ReminderKind.VACCINE -> "Vaccine"
+        ReminderKind.DEWORMING_INTERNAL -> "Internal"
+        ReminderKind.DEWORMING_EXTERNAL -> "External"
+        ReminderKind.DEWORMING_BOTH -> "Both"
+        ReminderKind.MEDICATION -> "Medication"
+        ReminderKind.FOLLOW_UP -> "Follow-up"
+        ReminderKind.CUSTOM -> "Custom"
+    }
+)
 
-private fun duePreview(lastDoneAt: Long, intervalDays: Int?, intervalHours: Int?): Long {
+private fun duePreview(lastDoneAt: Long?, intervalDays: Int?, intervalHours: Int?): Long {
+    if (lastDoneAt == null) return Dates.today()
     val millis = when {
         intervalHours != null -> intervalHours * 3_600_000L
         intervalDays != null -> intervalDays * 86_400_000L

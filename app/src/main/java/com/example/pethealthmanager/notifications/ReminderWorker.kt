@@ -14,6 +14,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.example.pethealthmanager.MainActivity
 import com.example.pethealthmanager.R
+import com.example.pethealthmanager.i18n.AppLocale
 
 /**
  * Self-contained on purpose: the in-memory repository may be empty after a
@@ -56,7 +57,7 @@ class ReminderWorker(
         val headline = when {
             petName.isNotBlank() && kind.isNotBlank() -> "$petName · $kind"
             petName.isNotBlank() -> petName
-            else -> "Pet care reminder"
+            else -> AppLocale.l("Pet care reminder")
         }
         val body = if (dose.isNotBlank()) "$title · $dose" else title
 

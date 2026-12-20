@@ -5,9 +5,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.pethealthmanager.data.repository.AccountRepository
 import com.example.pethealthmanager.data.repository.AuthResult
+import com.example.pethealthmanager.i18n.AppLocale
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 enum class AuthScreen { LOGIN, REGISTER, SUCCESS }
 
@@ -24,6 +27,9 @@ class AuthViewModel(
     val currentUser: StateFlow<String?> = accountRepository.currentUser
 
     var authActive by mutableStateOf(false)
+        private set
+
+    var busy by mutableStateOf(false)
         private set
 
     var screen by mutableStateOf(AuthScreen.LOGIN)
@@ -112,70 +118,84 @@ class AuthViewModel(
     }
 
     fun login() {
-        if (isLoginLocked) return
+        if (isLoginLocked || busy) return
 
         val name = loginName.trim()
         val password = loginPassword
 
         if (name.isEmpty() || password.isEmpty()) {
-            showMessage("Please enter your username and password.", isError = true)
+            showMessage(AppLocale.l("Please enter your username and password."), isError = true)
             return
         }
 
-        when (accountRepository.authenticate(name, password)) {
-            AuthResult.Success -> {
-                loggedInName = name
-                loginPassword = ""
-                attemptsLeft = MAX_ATTEMPTS
-                clearMessage()
-                screen = AuthScreen.SUCCESS
-            }
+        viewModelScope.launch {
+            busy = true
+            val result = accountRepository.authenticate(name, password)
+            busy = false
+            when (result) {
+                AuthResult.Success -> {
+                    loggedInName = name
+                    loginPassword = ""
+                    attemptsLeft = MAX_ATTEMPTS
+                    clearMessage()
+                    screen = AuthScreen.SUCCESS
+                }
 
-            AuthResult.UnknownUser -> consumeAttempt("Please register first...")
-            AuthResult.WrongPassword -> consumeAttempt("Wrong password.")
-            AuthResult.UserExists -> Unit
+                AuthResult.UnknownUser -> consumeAttempt(AppLocale.l("Please register first..."))
+                AuthResult.WrongPassword -> consumeAttempt(AppLocale.l("Wrong password."))
+                AuthResult.UserExists -> Unit
+            }
         }
     }
 
     private fun consumeAttempt(prefix: String) {
         attemptsLeft = (attemptsLeft - 1).coerceAtLeast(0)
         if (attemptsLeft == 0) {
-            showMessage("Too many failed attempts. LOGIN is now disabled.", isError = true)
+            showMessage(AppLocale.l("Too many failed attempts. LOGIN is now disabled."), isError = true)
         } else {
-            val unit = if (attemptsLeft == 1) "attempt" else "attempts"
-            showMessage("$prefix $attemptsLeft $unit left.", isError = true)
+            val key = if (attemptsLeft == 1) "%s %d attempt left." else "%s %d attempts left."
+            showMessage(AppLocale.f(key, prefix, attemptsLeft), isError = true)
         }
     }
 
     fun register() {
+        if (busy) return
         val name = registerName.trim()
 
         when {
             name.length < USERNAME_MIN_LENGTH ->
-                showMessage("Username needs at least $USERNAME_MIN_LENGTH characters.", isError = true)
+                showMessage(AppLocale.f("Username needs at least %d characters.", USERNAME_MIN_LENGTH), isError = true)
 
             registerPassword.length < PASSWORD_MIN_LENGTH ->
-                showMessage("Password needs at least $PASSWORD_MIN_LENGTH characters.", isError = true)
+                showMessage(AppLocale.f("Password needs at least %d characters.", PASSWORD_MIN_LENGTH), isError = true)
 
             registerPassword != registerConfirm ->
-                showMessage("Passwords do not match.", isError = true)
+                showMessage(AppLocale.l("Passwords do not match."), isError = true)
 
-            else -> when (accountRepository.register(name, registerPassword)) {
-                AuthResult.UserExists ->
-                    showMessage("This username is already registered.", isError = true)
+            else -> {
+                val password = registerPassword
+                viewModelScope.launch {
+                    busy = true
+                    val result = accountRepository.register(name, password)
+                    busy = false
+                    when (result) {
+                        AuthResult.UserExists ->
+                            showMessage(AppLocale.l("This username is already registered."), isError = true)
 
-                AuthResult.Success -> {
-                    loginName = name
-                    loginPassword = ""
-                    registerName = ""
-                    registerPassword = ""
-                    registerConfirm = ""
-                    attemptsLeft = MAX_ATTEMPTS
-                    screen = AuthScreen.LOGIN
-                    showMessage("Registration successful. Please log in.", isError = false)
+                        AuthResult.Success -> {
+                            loginName = name
+                            loginPassword = ""
+                            registerName = ""
+                            registerPassword = ""
+                            registerConfirm = ""
+                            attemptsLeft = MAX_ATTEMPTS
+                            screen = AuthScreen.LOGIN
+                            showMessage(AppLocale.l("Registration successful. Please log in."), isError = false)
+                        }
+
+                        else -> showMessage(AppLocale.l("Registration failed. Please try again."), isError = true)
+                    }
                 }
-
-                else -> showMessage("Registration failed. Please try again.", isError = true)
             }
         }
     }
@@ -194,13 +214,13 @@ class AuthViewModel(
     }
 
     fun logout() {
-        accountRepository.logout()
         loginPassword = ""
         loggedInName = ""
         attemptsLeft = MAX_ATTEMPTS
         authActive = false
         screen = AuthScreen.LOGIN
         clearMessage()
+        viewModelScope.launch { accountRepository.logout() }
     }
 
     private fun showMessage(text: String, isError: Boolean) {

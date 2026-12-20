@@ -1,5 +1,7 @@
 package com.example.pethealthmanager.ui.screens.reminders
 
+import com.example.pethealthmanager.i18n.lf
+import com.example.pethealthmanager.i18n.l
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -8,7 +10,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,7 +34,9 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
+import androidx.compose.material3.ripple
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,7 +70,9 @@ import com.example.pethealthmanager.ui.theme.FurTanDeep
 import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
 import com.example.pethealthmanager.ui.theme.Lavender
+import com.example.pethealthmanager.ui.theme.Mango
 import com.example.pethealthmanager.ui.theme.Mint
+import com.example.pethealthmanager.ui.theme.Paper
 import com.example.pethealthmanager.ui.theme.Sky
 import com.example.pethealthmanager.util.Dates
 import com.example.pethealthmanager.viewmodel.RemindersViewModel
@@ -81,6 +90,7 @@ fun RemindersScreen(
 ) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
     var pendingDelete by remember { mutableStateOf<Reminder?>(null) }
+    var planMessage by remember { mutableStateOf<String?>(null) }
 
     val context = androidx.compose.ui.platform.LocalContext.current
     var notificationsGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
@@ -90,9 +100,9 @@ fun RemindersScreen(
 
     Column(Modifier.fillMaxSize()) {
         ScreenHeader(
-            kicker = "CARE ROUTINE",
-            title = "Reminders",
-            subtitle = "Vaccines, deworming and medication, always on schedule.",
+            kicker = l("CARE ROUTINE"),
+            title = l("Reminders"),
+            subtitle = l("Vaccines, deworming and medication, always on schedule."),
             pets = pets,
             selectedPetId = selectedPetId,
             onSelectPet = onSelectPet,
@@ -101,9 +111,9 @@ fun RemindersScreen(
 
         if (pets.isEmpty()) {
             EmptyState(
-                title = "No pet profile yet",
-                message = "Create a pet profile before setting up vaccine or medication reminders.",
-                actionLabel = "CREATE PET PROFILE",
+                title = l("No pet profile yet"),
+                message = l("Create a pet profile before setting up vaccine or medication reminders."),
+                actionLabel = l("CREATE PET PROFILE"),
                 onAction = onAddPet
             )
             return@Column
@@ -127,26 +137,41 @@ fun RemindersScreen(
                     }
                 }
 
+                item(key = "auto_plan") {
+                    AutoPlanCard(
+                        message = planMessage,
+                        onGenerate = {
+                            viewModel.generateCarePlan { created ->
+                                planMessage = if (created == 0) {
+                                    l("The care plan is already complete for this pet.")
+                                } else {
+                                    lf("Added %d reminders from species, age and records.", created)
+                                }
+                            }
+                        }
+                    )
+                }
+
                 if (reminders.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(
-                            title = "No reminders yet",
-                            message = "Add a vaccine, deworming or medication reminder to get notified when it is due.",
-                            actionLabel = "ADD REMINDER",
+                            title = l("No reminders yet"),
+                            message = l("Add a vaccine, deworming or medication reminder to get notified when it is due."),
+                            actionLabel = l("ADD REMINDER"),
                             onAction = onAddReminder
                         )
                     }
                 } else {
                     val now = System.currentTimeMillis()
                     val groups = listOf(
-                        "OVERDUE" to reminders.filter { it.isOverdue(now) },
-                        "DUE SOON" to reminders.filter {
-                            it.enabled && it.nextDueAt > now && Dates.daysUntil(it.nextDueAt) <= 7
+                        l("OVERDUE") to reminders.filter { it.isOverdue(now) },
+                        l("DUE SOON") to reminders.filter {
+                            it.enabled && !it.isOverdue(now) && Dates.daysUntil(it.nextDueAt) <= 7
                         },
-                        "UPCOMING" to reminders.filter {
-                            it.enabled && it.nextDueAt > now && Dates.daysUntil(it.nextDueAt) > 7
+                        l("UPCOMING") to reminders.filter {
+                            it.enabled && Dates.daysUntil(it.nextDueAt) > 7
                         },
-                        "PAUSED" to reminders.filter { !it.enabled }
+                        l("PAUSED") to reminders.filter { !it.enabled }
                     )
                     groups.forEach { (label, groupReminders) ->
                         if (groupReminders.isNotEmpty()) {
@@ -157,7 +182,9 @@ fun RemindersScreen(
                                     onEdit = { onEditReminder(reminder.id) },
                                     onDelete = { pendingDelete = reminder },
                                     onDone = { viewModel.markDone(reminder) },
-                                    onToggle = { viewModel.setEnabled(reminder, !reminder.enabled) }
+                                    onToggle = { viewModel.setEnabled(reminder, !reminder.enabled) },
+                                    onSnooze = { viewModel.snooze(reminder) },
+                                    onSkip = { viewModel.skip(reminder) }
                                 )
                             }
                         }
@@ -178,7 +205,7 @@ fun RemindersScreen(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
-                    contentDescription = "Add reminder",
+                    contentDescription = l("Add reminder"),
                     tint = Color.White,
                     modifier = Modifier.size(28.dp)
                 )
@@ -188,9 +215,9 @@ fun RemindersScreen(
 
     pendingDelete?.let { reminder ->
         ConfirmDialog(
-            title = "Delete \"${reminder.title}\"?",
-            message = "This reminder and its notification will be removed.",
-            confirmLabel = "DELETE REMINDER",
+            title = lf("Delete \"%s\"?", l(reminder.title)),
+            message = l("This reminder and its notification will be removed."),
+            confirmLabel = l("DELETE REMINDER"),
             onConfirm = {
                 viewModel.deleteReminder(reminder)
                 pendingDelete = null
@@ -201,21 +228,48 @@ fun RemindersScreen(
 }
 
 @Composable
-private fun NotificationPermissionCard(onAllow: () -> Unit) {
+private fun AutoPlanCard(message: String?, onGenerate: () -> Unit) {
     SectionCard(container = CreamDeep, padding = 16.dp) {
         Text(
-            text = "Turn on reminders",
+            text = l("Smart care plan"),
             style = MaterialTheme.typography.titleMedium,
             color = Ink
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Allow notifications so vaccine and medication reminders can reach you on time.",
+            text = l("Build vaccine, deworming and check-up reminders from species, age and existing records. Reminders that already exist are kept."),
             style = MaterialTheme.typography.bodyMedium,
             color = InkSoft
         )
         Spacer(Modifier.height(12.dp))
-        SoftButton(text = "ALLOW NOTIFICATIONS", onClick = onAllow)
+        SoftButton(text = l("AUTO-GENERATE PLAN"), onClick = onGenerate)
+        if (!message.isNullOrBlank()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Mint
+            )
+        }
+    }
+}
+
+@Composable
+private fun NotificationPermissionCard(onAllow: () -> Unit) {
+    SectionCard(container = CreamDeep, padding = 16.dp) {
+        Text(
+            text = l("Turn on reminders"),
+            style = MaterialTheme.typography.titleMedium,
+            color = Ink
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = l("Allow notifications so vaccine and medication reminders can reach you on time."),
+            style = MaterialTheme.typography.bodyMedium,
+            color = InkSoft
+        )
+        Spacer(Modifier.height(12.dp))
+        SoftButton(text = l("ALLOW NOTIFICATIONS"), onClick = onAllow)
     }
 }
 
@@ -229,13 +283,16 @@ private fun GroupLabel(label: String, count: Int) {
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReminderCard(
     reminder: Reminder,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     onDone: () -> Unit,
-    onToggle: () -> Unit
+    onToggle: () -> Unit,
+    onSnooze: () -> Unit,
+    onSkip: () -> Unit
 ) {
     val accent = reminder.kind.accent()
     val dueColor = when {
@@ -248,7 +305,7 @@ private fun ReminderCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        color = Color.White,
+        color = Paper,
         shadowElevation = 3.dp
     ) {
         Column(Modifier.padding(14.dp)) {
@@ -276,7 +333,7 @@ private fun ReminderCard(
                         .clickable(onClick = onEdit)
                 ) {
                     Text(
-                        text = reminder.title,
+                        text = l(reminder.title),
                         style = MaterialTheme.typography.titleMedium,
                         color = Ink,
                         maxLines = 1,
@@ -298,7 +355,7 @@ private fun ReminderCard(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Delete,
-                        contentDescription = "Delete reminder",
+                        contentDescription = l("Delete reminder"),
                         tint = InkSoft.copy(alpha = 0.65f),
                         modifier = Modifier.size(17.dp)
                     )
@@ -323,7 +380,7 @@ private fun ReminderCard(
                             .padding(horizontal = 8.dp, vertical = 3.dp)
                     ) {
                         Text(
-                            text = "PAUSED",
+                            text = l("PAUSED"),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp),
                             color = InkSoft
                         )
@@ -335,7 +392,7 @@ private fun ReminderCard(
             val detail = buildString {
                 append(reminder.intervalText())
                 if (reminder.dose.isNotBlank()) append(" · ${reminder.dose}")
-                reminder.lastDoneAt?.let { append(" · last ${Dates.formatDate(it)}") }
+                reminder.lastDoneAt?.let { append(lf(" · last %s", Dates.formatDate(it))) }
             }
             Text(
                 text = detail,
@@ -345,26 +402,38 @@ private fun ReminderCard(
 
             Spacer(Modifier.height(10.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                MiniAction(text = "DONE", color = Mint, onClick = onDone)
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MiniAction(text = l("DONE"), color = Mint, onClick = onDone)
+                if (reminder.enabled) {
+                    MiniAction(text = l("SNOOZE 1D"), color = Sky, onClick = onSnooze)
+                    MiniAction(text = l("SKIP"), color = Mango, onClick = onSkip)
+                }
                 MiniAction(
-                    text = if (reminder.enabled) "PAUSE" else "RESUME",
+                    text = if (reminder.enabled) l("PAUSE") else l("RESUME"),
                     color = InkSoft,
                     onClick = onToggle
                 )
-                MiniAction(text = "EDIT", color = Coral, onClick = onEdit)
+                MiniAction(text = l("EDIT"), color = Coral, onClick = onEdit)
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MiniAction(text: String, color: Color, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.12f))
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = ripple(color = color),
+                onClick = onClick
+            )
             .padding(horizontal = 12.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -381,11 +450,13 @@ private fun hasNotificationPermission(context: Context): Boolean =
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
         PackageManager.PERMISSION_GRANTED
 
+@Composable
 private fun ReminderKind.accent(): Color = when (this) {
     ReminderKind.VACCINE -> Mint
     ReminderKind.DEWORMING_INTERNAL,
     ReminderKind.DEWORMING_EXTERNAL,
     ReminderKind.DEWORMING_BOTH -> FurTanDeep
     ReminderKind.MEDICATION -> Lavender
+    ReminderKind.FOLLOW_UP -> Coral
     ReminderKind.CUSTOM -> Sky
 }

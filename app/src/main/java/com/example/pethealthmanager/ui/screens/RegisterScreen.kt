@@ -1,5 +1,6 @@
 package com.example.pethealthmanager.ui.screens
 
+import com.example.pethealthmanager.i18n.l
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,7 @@ import com.example.pethealthmanager.ui.theme.Coral
 import com.example.pethealthmanager.ui.theme.Cream
 import com.example.pethealthmanager.ui.theme.Ink
 import com.example.pethealthmanager.ui.theme.InkSoft
+import com.example.pethealthmanager.ui.theme.Paper
 
 @Composable
 fun RegisterScreen(vm: AuthViewModel) {
@@ -60,16 +62,16 @@ fun RegisterScreen(vm: AuthViewModel) {
             ) {
                 HeroBackdrop(Modifier.matchParentSize())
                 HeroIntro(
-                    kicker = "JOIN THE PACK",
-                    title = "Create your\naccount.",
-                    subtitle = "Your pet's wellness journey starts here."
+                    kicker = l("JOIN THE PACK"),
+                    title = l("Create your\naccount."),
+                    subtitle = l("Your pet's wellness journey starts here.")
                 )
             }
 
             Column(Modifier.offset(y = (-44).dp)) {
                 RegisterCard(vm)
                 Spacer(Modifier.height(22.dp))
-                FooterNote("Your account stays on this device")
+                FooterNote(l("Your account stays on this device"))
                 Spacer(Modifier.height(18.dp))
             }
         }
@@ -83,43 +85,43 @@ private fun RegisterCard(vm: AuthViewModel) {
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
         shape = RoundedCornerShape(32.dp),
-        color = Color.White,
+        color = Paper,
         shadowElevation = 18.dp
     ) {
         Column(Modifier.padding(horizontal = 22.dp, vertical = 24.dp)) {
             Text(
-                text = "Create your account",
+                text = l("Create your account"),
                 style = MaterialTheme.typography.headlineSmall,
                 color = Ink
             )
             Spacer(Modifier.height(5.dp))
             Text(
-                text = "A few details and you are ready to go.",
+                text = l("A few details and you are ready to go."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = InkSoft
             )
             Spacer(Modifier.height(20.dp))
 
             PetTextField(
-                label = "USERNAME",
+                label = l("USERNAME"),
                 value = vm.registerName,
                 onValueChange = vm::updateRegisterName,
-                placeholder = "At least 3 characters"
+                placeholder = l("At least 3 characters")
             )
             Spacer(Modifier.height(14.dp))
             PetTextField(
-                label = "PASSWORD",
+                label = l("PASSWORD"),
                 value = vm.registerPassword,
                 onValueChange = vm::updateRegisterPassword,
-                placeholder = "At least 6 characters",
+                placeholder = l("At least 6 characters"),
                 isPassword = true
             )
             Spacer(Modifier.height(14.dp))
             PetTextField(
-                label = "CONFIRM PASSWORD",
+                label = l("CONFIRM PASSWORD"),
                 value = vm.registerConfirm,
                 onValueChange = vm::updateRegisterConfirm,
-                placeholder = "Repeat your password",
+                placeholder = l("Repeat your password"),
                 isPassword = true,
                 imeAction = ImeAction.Done,
                 onDone = vm::register
@@ -129,7 +131,7 @@ private fun RegisterCard(vm: AuthViewModel) {
 
             Spacer(Modifier.height(20.dp))
             GradientButton(
-                text = "REGISTER",
+                text = l("REGISTER"),
                 onClick = vm::register
             )
 
@@ -140,7 +142,7 @@ private fun RegisterCard(vm: AuthViewModel) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Already registered?",
+                    text = l("Already registered?"),
                     style = MaterialTheme.typography.bodyMedium,
                     color = InkSoft
                 )
@@ -149,7 +151,7 @@ private fun RegisterCard(vm: AuthViewModel) {
                     contentPadding = PaddingValues(horizontal = 8.dp)
                 ) {
                     Text(
-                        text = "LOG IN",
+                        text = l("LOG IN"),
                         style = MaterialTheme.typography.labelSmall,
                         color = Coral
                     )

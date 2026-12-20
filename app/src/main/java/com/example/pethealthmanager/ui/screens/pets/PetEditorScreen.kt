@@ -1,5 +1,6 @@
 package com.example.pethealthmanager.ui.screens.pets
 
+import com.example.pethealthmanager.i18n.l
 import android.app.DatePickerDialog
 import android.content.Context
 import android.net.Uri
@@ -67,6 +68,10 @@ fun PetEditorScreen(
         )
     }
     var notes by rememberSaveable(key) { mutableStateOf(existing?.notes.orEmpty()) }
+    var neutered by rememberSaveable(key) { mutableStateOf(existing?.neutered) }
+    var coatColor by rememberSaveable(key) { mutableStateOf(existing?.coatColor.orEmpty()) }
+    var microchip by rememberSaveable(key) { mutableStateOf(existing?.microchip.orEmpty()) }
+    var allergies by rememberSaveable(key) { mutableStateOf(existing?.allergies.orEmpty()) }
     var error by remember { mutableStateOf<String?>(null) }
 
     val photoPicker = rememberLauncherForActivityResult(
@@ -87,17 +92,17 @@ fun PetEditorScreen(
     )
 
     FormScreen(
-        title = if (existing == null) "Add pet" else "Edit pet",
-        kicker = "PET PROFILE",
+        title = if (existing == null) l("Add pet") else l("Edit pet"),
+        kicker = l("PET PROFILE"),
         onBack = onBack,
-        primaryLabel = "SAVE PET",
+        primaryLabel = l("SAVE PET"),
         onPrimary = {
             val trimmedName = name.trim()
             val weight = weightText.trim().replace(',', '.').toDoubleOrNull()
             when {
-                trimmedName.isEmpty() -> error = "Please enter your pet's name."
-                weightText.isNotBlank() && weight == null -> error = "Weight must be a number."
-                weight != null && weight <= 0 -> error = "Weight must be greater than zero."
+                trimmedName.isEmpty() -> error = l("Please enter your pet's name.")
+                weightText.isNotBlank() && weight == null -> error = l("Weight must be a number.")
+                weight != null && weight <= 0 -> error = l("Weight must be greater than zero.")
                 else -> {
                     error = null
                     onSave(
@@ -110,7 +115,11 @@ fun PetEditorScreen(
                             weightKg = weight,
                             avatarPath = avatarPath,
                             adoptionDate = adoptionDate,
-                            notes = notes.trim()
+                            notes = notes.trim(),
+                            neutered = neutered,
+                            coatColor = coatColor.trim(),
+                            microchip = microchip.trim(),
+                            allergies = allergies.trim()
                         )
                     )
                 }
@@ -122,7 +131,7 @@ fun PetEditorScreen(
             Spacer(Modifier.width(16.dp))
             Column {
                 SoftButton(
-                    text = "CHANGE PHOTO",
+                    text = l("CHANGE PHOTO"),
                     onClick = {
                         photoPicker.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -132,7 +141,7 @@ fun PetEditorScreen(
                 if (avatarPath != null) {
                     TextButton(onClick = { avatarPath = null }) {
                         Text(
-                            text = "REMOVE PHOTO",
+                            text = l("REMOVE PHOTO"),
                             style = MaterialTheme.typography.labelSmall,
                             color = InkSoft
                         )
@@ -144,14 +153,14 @@ fun PetEditorScreen(
         Spacer(Modifier.height(20.dp))
 
         PetTextField(
-            label = "NAME",
+            label = l("NAME"),
             value = name,
             onValueChange = { name = it; error = null },
-            placeholder = "e.g. Mochi"
+            placeholder = l("e.g. Mochi")
         )
 
         Spacer(Modifier.height(16.dp))
-        Text("SPECIES", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Text(l("SPECIES"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Species.entries.forEach { option ->
@@ -165,14 +174,14 @@ fun PetEditorScreen(
 
         Spacer(Modifier.height(16.dp))
         PetTextField(
-            label = "BREED",
+            label = l("BREED"),
             value = breed,
             onValueChange = { breed = it },
-            placeholder = "e.g. Shiba Inu"
+            placeholder = l("e.g. Shiba Inu")
         )
 
         Spacer(Modifier.height(16.dp))
-        Text("GENDER", style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Text(l("GENDER"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Gender.entries.forEach { option ->
@@ -185,8 +194,52 @@ fun PetEditorScreen(
         }
 
         Spacer(Modifier.height(16.dp))
+        Text(l("NEUTERED"), style = MaterialTheme.typography.labelSmall, color = InkSoft)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf<Pair<String, Boolean?>>(
+                l("Yes") to true,
+                l("No") to false,
+                l("Not sure") to null
+            ).forEach { (label, value) ->
+                PillChip(
+                    text = label,
+                    selected = neutered == value,
+                    onClick = { neutered = value }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        PetTextField(
+            label = l("COAT COLOUR"),
+            value = coatColor,
+            onValueChange = { coatColor = it },
+            placeholder = l("e.g. Cream tabby, black and white")
+        )
+
+        Spacer(Modifier.height(16.dp))
+        PetTextField(
+            label = l("MICROCHIP NO."),
+            value = microchip,
+            onValueChange = { microchip = it },
+            placeholder = l("15-digit microchip number")
+        )
+
+        Spacer(Modifier.height(16.dp))
+        PetTextField(
+            label = l("ALLERGIES"),
+            value = allergies,
+            onValueChange = { allergies = it },
+            placeholder = l("e.g. Chicken, pollen, certain medications"),
+            singleLine = false,
+            minLines = 2,
+            imeAction = ImeAction.Next
+        )
+
+        Spacer(Modifier.height(16.dp))
         DatePill(
-            label = "BIRTHDAY",
+            label = l("BIRTHDAY"),
             millis = birthDate,
             onPick = { pickDate(context, birthDate) { birthDate = it } },
             onClear = { birthDate = null }
@@ -194,16 +247,16 @@ fun PetEditorScreen(
 
         Spacer(Modifier.height(16.dp))
         PetTextField(
-            label = "CURRENT WEIGHT (KG)",
+            label = l("CURRENT WEIGHT (KG)"),
             value = weightText,
             onValueChange = { weightText = it; error = null },
-            placeholder = "e.g. 12.5",
+            placeholder = l("e.g. 12.5"),
             keyboardType = KeyboardType.Decimal
         )
 
         Spacer(Modifier.height(16.dp))
         DatePill(
-            label = "HOMECOMING DATE",
+            label = l("HOMECOMING DATE"),
             millis = adoptionDate,
             onPick = { pickDate(context, adoptionDate) { adoptionDate = it } },
             onClear = { adoptionDate = null }
@@ -211,10 +264,10 @@ fun PetEditorScreen(
 
         Spacer(Modifier.height(16.dp))
         PetTextField(
-            label = "NOTES",
+            label = l("NOTES"),
             value = notes,
             onValueChange = { notes = it },
-            placeholder = "Allergies, habits, favourite food...",
+            placeholder = l("Allergies, habits, favourite food..."),
             singleLine = false,
             minLines = 3,
             imeAction = ImeAction.Done
