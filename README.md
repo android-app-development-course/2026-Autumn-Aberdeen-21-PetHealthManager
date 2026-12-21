@@ -45,9 +45,8 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The pre
 | `app/src/main/java/com/example/pethealthmanager/` | Source code (UI, ViewModels, domain, data, notifications, i18n) |
 | `app/src/main/res/` | Resources (illustrations, themes, XML) |
 | `docs/design/` | English Software Design Document (docx + pdf) and English Business Plan |
-| `docs/presentations/` | Stage presentations (phase 1, v1.1, final v1.2) and the 5-minute Chinese speech script |
-| `docs/video/` | Demonstration video (v1.2, 1080×2400, ~2 min 36 s) and Chinese voice-over plan |
-| `docs/reports/` | Earlier English project report (v1.1) |
+| `docs/presentations/` | Stage presentations (phase 1, v1.1, final v1.2) |
+| `docs/video/` | Demonstration video (v1.2, 1080×2400, ~2 min 36 s) |
 | `release/` | Installable APK for v1.2 |
 
 ## Deliverable Archive
@@ -57,7 +56,6 @@ Course project archive (final submission, December 2026):
 - **Software** — source code (this repository) and `release/PetHealthManager-v1.2.apk`
 - **Design documents (English)** — `docs/design/Software_Design_Document_EN.pdf` and `docs/design/Business_Plan_EN.docx`
 - **Presentations and video** — `docs/presentations/`, `docs/video/PetHealthManager_Demo_v1.2.mp4`
-- **Earlier report** — `docs/reports/PetHealthManager_Report_v1.1_EN.pdf`
 - Individual reports are submitted separately on the Liru platform.
 
 ## Testing Summary
