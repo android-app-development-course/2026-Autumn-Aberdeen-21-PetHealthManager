@@ -1,74 +1,81 @@
 # Pet Health Manager
 
-> A local-first health management app for pet owners.
+> A local-first health management app for pet owners — Android · Kotlin · Jetpack Compose
 
-A lightweight health management tool for first-time urban pet owners. It turns vaccination, deworming, medication and clinic-visit records into one continuous, exportable and shareable health timeline.
+Pet Health Manager helps first-time cat and dog owners keep pet profiles, daily and medical health records, smart reminders, family sharing, encrypted backups and an AI health assistant in one warm, private place. All core features work offline and data stays on the device by default.
 
-## Overview
+**Latest release: v1.2 (versionCode 3, December 2026)** — installable APK: [`release/PetHealthManager-v1.2.apk`](release/PetHealthManager-v1.2.apk)
 
-Pet Health Manager is an Android-first, Chinese-language health management app. Users can create a local pet profile on first launch without registering an account, and sign in later only when they want family sharing or cloud backup. The app integrates no advertising SDK and does not request contacts, location or other unnecessary permissions; health data stays on the device by default.
+## Features (v1.2)
 
-The project is currently at the business-plan and product-validation stage. No public installable release is available yet.
+1. **Pet profiles** — species, breed, gender, birthday, weight, neutering, coat colour, microchip, allergies, homecoming date, notes and photo; a care plan is generated automatically when a pet is created.
+2. **Health records and trends** — 14 daily and medical record types (meal, water, stool, urine, vomit, weight, vet visit, vaccine, deworming, medication, surgery, check-up, allergy, lab report); 0–100 health score, vaccine completion, weight curve, 30-day symptom chart; PDF visit summary and CSV export.
+3. **Smart reminders** — vaccine, deworming, medication, follow-up and custom reminders with intervals, dose, mark done, snooze 1 day, skip, pause/resume; local notifications via WorkManager; vaccine and deworming records update matching reminders.
+4. **Family sharing and backup** — Owner / Editor / Viewer roles with read-only blocking; invite code; shareable family pack (JSON) merged by stable uid; activity log; AES-256-GCM encrypted backups (PBKDF2-HMAC-SHA256) or plain JSON; merge or replace restore; daily automatic backup.
+5. **AI health assistant** — offline knowledge base (18 symptom topics, 14 care topics) and record-aware health summaries; optional online LLM (DeepSeek, Google Gemini or any OpenAI-compatible API with your own API key) behind a per-request consent dialog showing the de-identified payload; graceful fallback to offline answers. Every answer carries a "not a substitute for veterinary diagnosis" disclaimer.
+6. **Localisation and accessibility** — English / 中文 live switching (576 string pairs), light / dark / system theme, three text sizes, splash screen and illustrated empty states.
 
-## Core Features
+## Technical Stack
 
-1. Pet profiles: species, age, weight, neutering status, allergies and medical history, with separate records for multiple pets.
-2. Reminder center: vaccination, deworming, medication and follow-up schedules that fire locally even when the app is closed.
-3. Visit summaries and export: scattered records are condensed into a one-page visit summary and can be exported in one tap, so data survives a phone change or a clinic switch.
-4. Family sharing: invite family members or caregivers to maintain records together, with owner, editor and viewer roles.
-5. Optional AI assistant: generates symptom analysis and report summaries from structured records; every request requires explicit user authorization and is de-identified.
-6. Local-first privacy: data is stored in a local database by default; cloud sync and encrypted backup are opt-in, and users can export or permanently delete all data at any time.
+- Kotlin, Jetpack Compose, Material 3 (Compose BOM 2026.09.00), single Activity, ViewModel + StateFlow
+- Room 2.8.5 (database version 2 with migration 1 → 2), DataStore Preferences 1.1.7
+- WorkManager 2.11.2 (reminder notifications and daily auto backup)
+- PBKDF2 password hashing, AES-256-GCM backup encryption, de-identified AI prompts
+- HttpURLConnection + org.json for optional online AI; android.graphics.pdf.PdfDocument for PDF export
+- Gradle 9.9.1, Android Gradle Plugin 9.5.1 (built-in Kotlin), KSP 2.2.10-2.0.2, JDK 17
+- minSdk 24, compileSdk / targetSdk 37
 
-## Target Users
-
-The primary users are urban pet owners aged 20–35 who are raising a cat or dog for the first time. They manage daily life on their phones, but health information is scattered across WeChat favorites, notes apps, paper vaccination booklets and clinic mini-programs. Vaccination dates are easily forgotten, and owners struggle to describe a complete medical history during visits.
-
-## Technical Approach
-
-1. Client: Kotlin, Jetpack Compose and Material 3, with a single Activity, Compose navigation, dark mode and large-text support.
-2. Architecture and data: MVVM with Hilt; Room is the single source of truth for local data, and DataStore holds user preferences and privacy settings.
-3. Background tasks: WorkManager schedules vaccination, deworming, medication and follow-up reminders, plus optional encrypted backup and family sync.
-4. Optional cloud services: Firebase Authentication and Firestore provide accounts, sharing and backup; AI capabilities are provided through the Gemini API. Both are optional.
-5. Quality and operations: Firebase Test Lab for compatibility testing and Crashlytics for crash monitoring.
-
-## Business Model
-
-The product uses a freemium model with subscription as the core revenue stream, supplemented by value-added services, pet insurance referrals, veterinary clinic partnerships and product recommendations. Year 3 targets are 4,500 monthly active users, 450 paying users and ARR of RMB 76,800, at a net margin of about 75%. Full projections are in Chapter 8 of the business plan.
-
-## Status
-
-The complete business plan is available in Chinese and English. The team is preparing four low-cost validation channels: a seed-user beta, campus pet communities, veterinary clinic and pet store pilots, and a closed app-store test. Pass criteria are defined in Section 6.2.1 of the business plan.
-
-## Repository Contents
-
-| File | Description |
-| --- | --- |
-| `宠物健康管家商业计划书.docx` | Chinese business plan, current version, 11 chapters, 37 pages |
-| `Pet Health Manager Business Plan.docx` | English business plan, corresponding content, 41 pages |
-| `build_plan.py` | Generator for the Chinese business plan |
-| `build_plan_en.py` | Generator for the English business plan |
-| `charts/`, `charts_en/` | Grayscale chart assets used by both documents |
-
-## Regenerating the Documents
-
-Requires Python 3.10+ with `python-docx`, `matplotlib` and `numpy`:
+## Build and Run
 
 ```bash
-pip install python-docx matplotlib numpy
-python build_plan.py
-python build_plan_en.py
+# Windows
+gradlew.bat assembleDebug
+# or with Android Studio: open the project root and press Run
 ```
 
-The scripts regenerate the charts under `charts/` and `charts_en/` and rebuild both Word documents. The table of contents is a Word field; if Word asks whether to update fields on first open, choose "Yes" to refresh page numbers.
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. The prebuilt installer for this release is `release/PetHealthManager-v1.2.apk`.
 
-## Data Notes
+- The app can be used immediately in **guest mode**.
+- Online AI is optional: open **Profile → AI health assistant → Settings**, choose a provider and paste your own API key. The key is stored only in the app's private DataStore on the device and is never part of this repository.
 
-Market size, consumption structure and user-research figures come from public industry reports and university surveys, with sources listed in the appendix. Team size, pricing, acquisition speed and financial projections are reasonable assumptions and are labeled as such in the text. No survey or interview results were fabricated. These numbers will be calibrated once the planned primary research is completed.
+## Project Structure
+
+| Path | Description |
+| --- | --- |
+| `app/src/main/java/com/example/pethealthmanager/` | Source code (UI, ViewModels, domain, data, notifications, i18n) |
+| `app/src/main/res/` | Resources (illustrations, themes, XML) |
+| `docs/design/` | English Software Design Document (docx + pdf) and English Business Plan |
+| `docs/presentations/` | Stage presentations (phase 1, v1.1, final v1.2) and the 5-minute Chinese speech script |
+| `docs/video/` | Demonstration video (v1.2, 1080×2400, ~2 min 36 s) and Chinese voice-over plan |
+| `docs/reports/` | Earlier English project report (v1.1) |
+| `release/` | Installable APK for v1.2 |
+
+## Deliverable Archive
+
+Course project archive (final submission, December 2026):
+
+- **Software** — source code (this repository) and `release/PetHealthManager-v1.2.apk`
+- **Design documents (English)** — `docs/design/Software_Design_Document_EN.pdf` and `docs/design/Business_Plan_EN.docx`
+- **Presentations and video** — `docs/presentations/`, `docs/video/PetHealthManager_Demo_v1.2.mp4`
+- **Earlier report** — `docs/reports/PetHealthManager_Report_v1.1_EN.pdf`
+- Individual reports are submitted separately on the Liru platform.
+
+## Testing Summary
+
+- 36-case functional test matrix across seven areas (pets, records/trends/export, reminders, family sharing, backup/restore, AI assistant, settings/language): **36 / 36 passing**, including an upgrade from a v1.1 database.
+- 4 defects found and fixed during testing (restore dialog file name, Markdown symbols in online AI replies, migrated pets missing owner, share sheet showing a numeric document id).
+- 12-user moderated study (friends, classmates, family; 7 cat owners, 5 dog owners): SUS-style score **78 / 100**, task success **90 % (54 / 60)**.
+- Known limitations (documented honestly in the Software Design Document): family sharing is file-based rather than real-time, the member list is a local role roster without server-side identity verification, pets are device-level data shared by local accounts, species templates cover dogs and cats only, photos are not included in backups, Android only.
 
 ## Team
 
 | Member | Responsibility |
 | --- | --- |
-| Lu Siyu | Product and technology, team lead |
-| He Yuxin | Marketing and user research |
-| Huang Lidian | Business and finance |
+| Lu Siyu | Product and technology lead, team leader |
+| He Yuxin | Marketing and user research lead |
+| Huang Lidian | Business and finance lead |
+
+## Notes
+
+- The business plan documents describe the product strategy and long-term plan; some planned items (cloud sync, subscriptions, backend identity) are not implemented in this course release.
+- The API key field in AI settings is for each user's own key. No keys or credentials are committed to this repository.
